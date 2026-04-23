@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>💝 Birthday Surprise</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --rose:     #f7cac9;
+      --blush:    #f9e4e3;
+      --petal:    #fdf0ef;
+      --lavender: #e8d5f0;
+      --gold:     #c9a96e;
+      --deep:     #7b3f5e;
+      --ink:      #3d2636;
+      --white:    #fffaf9;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--petal);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--ink);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ── Petal rain background ── */
+    .petals-canvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .petal {
+      position: absolute;
+      width: 14px; height: 18px;
+      border-radius: 50% 0 50% 0;
+      opacity: 0;
+      animation: fallPetal linear infinite;
+    }
+    @keyframes fallPetal {
+      0%   { transform: translateY(-60px) rotate(0deg); opacity: .7; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── Layout ── */
+    .page { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 40px 20px 80px; min-height: 100vh; }
+
+    /* ── Header ── */
+    .header { text-align: center; margin-bottom: 36px; }
+    .header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--deep);
+      line-height: 1.15;
+      letter-spacing: .02em;
+    }
+    .header .sparkle { font-style: normal; }
+    .header .sub {
+      font-size: .9rem;
+      color: #a87b93;
+      margin-top: 8px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: rgba(255,255,255,.75);
+      backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(249,228,227,.9);
+      border-radius: 28px;
+      padding: 36px 32px;
+      width: 100%; max-width: 500px;
+      box-shadow: 0 8px 40px rgba(123,63,94,.1), 0 2px 12px rgba(123,63,94,.06);
+    }
+
+    /* ── Section labels ── */
+    .section-label {
+      font-size: .72rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    /* ── Setup form ── */
+    #setup { display: flex; flex-direction: column; gap: 22px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: .83rem; color: var(--deep); font-weight: 500; }
+
+    .field input[type="datetime-local"],
+    .field input[type="password"],
+    .field input[type="text"],
+    .field textarea {
+      background: var(--petal);
+      border: 1.5px solid rgba(201,169,110,.35);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: .95rem;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      width: 100%;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,169,110,.15);
+    }
+    .field textarea { resize: vertical; min-height: 80px; }
+
+    .field input[type="file"] {
+      background: var(--petal);
+      border: 1.5px dashed rgba(201,169,110,.5);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      font-size: .85rem;
+      color: #a87b93;
+      width: 100%;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--deep) 0%, #a0516e 100%);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 32px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: .04em;
+      transition: transform .18s, box-shadow .18s;
+      box-shadow: 0 4px 20px rgba(123,63,94,.3);
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(123,63,94,.35); }
+    .btn:active { transform: translateY(0); }
+
+    /* ── Lock screen ── */
+    #lockScreen { display: none; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+
+    .lock-icon {
+      font-size: 3.6rem;
+      animation: heartbeat 2s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.08); }
+    }
+
+    .lock-message {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.55rem;
+      font-style: italic;
+      color: var(--deep);
+      line-height: 1.4;
+    }
+
+    /* ── Countdown ── */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 10px;
+      width: 100%;
+    }
+    .countdown-box {
+      background: linear-gradient(160deg, var(--rose) 0%, var(--lavender) 100%);
+      border-radius: 14px;
+      padding: 14px 6px 10px;
+      text-align: center;
+    }
+    .countdown-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--deep);
+      display: block;
+      line-height: 1;
+    }
+    .countdown-lbl {
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #a87b93;
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* ── Password entry ── */
+    .password-form { display: flex; gap: 8px; width: 100%; }
+    .password-form input {
+      flex: 1;
+      background: var(--petal);
+      border: 1.5px solid rgba(201,169,110,.35);
+      border-radius: 50px;
+      padding: 12px 20px;
+      font-size: .9rem;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--ink);
+      outline: none;
+    }
+    .password-form input:focus { border-color: var(--gold); }
+    .password-form .btn { padding: 12px 22px; font-size: .85rem; }
+    .pw-hint { font-size: .78rem; color: #c9a0b0; }
+    .pw-error { font-size: .82rem; color: #c0496a; display: none; }
+
+    /* ── Reveal screen ── */
+    #revealScreen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      text-align: center;
+      opacity: 0;
+      animation: fadeInUp .9s ease forwards;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    #revealScreen h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-style: italic;
+      color: var(--deep);
+    }
+
+    /* ── Birthday image ── */
+    .bday-img-wrap {
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(123,63,94,.2);
+      border: 3px solid rgba(255,255,255,.8);
+      position: relative;
+    }
+    .bday-img-wrap img {
+      width: 100%; display: block;
+      animation: photoReveal 1.2s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    @keyframes photoReveal {
+      from { opacity: 0; transform: scale(1.06); filter: blur(8px); }
+      to   { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+    .default-photo {
+      background: linear-gradient(135deg, var(--rose) 0%, var(--lavender) 60%, var(--blush) 100%);
+      height: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-radius: 20px;
+    }
+    .default-photo span { font-size: 4rem; }
+    .default-photo p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-style: italic;
+      color: var(--deep);
+    }
+
+    /* ── Typing message ── */
+    .typed-message {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-style: italic;
+      color: var(--deep);
+      line-height: 1.7;
+      min-height: 2.5em;
+    }
+    .cursor {
+      display: inline-block;
+      width: 2px; height: 1.1em;
+      background: var(--gold);
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: blink .75s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ── Music bar ── */
+    .music-bar {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,.6);
+      border: 1px solid rgba(201,169,110,.3);
+      border-radius: 50px;
+      padding: 8px 18px;
+      font-size: .82rem;
+      color: #a87b93;
+      width: 100%;
+    }
+    .music-bar button {
+      background: none; border: none; cursor: pointer;
+      font-size: 1.1rem; color: var(--deep);
+      transition: transform .18s;
+    }
+    .music-bar button:hover { transform: scale(1.2); }
+    .music-bars {
+      display: flex; gap: 2px; align-items: flex-end; height: 14px;
+    }
+    .music-bars span {
+      display: inline-block; width: 3px; background: var(--gold);
+      border-radius: 2px;
+      animation: bar-bounce .6s ease-in-out infinite alternate;
+    }
+    .music-bars span:nth-child(2) { animation-delay: .1s; }
+    .music-bars span:nth-child(3) { animation-delay: .2s; }
+    .music-bars span:nth-child(4) { animation-delay: .3s; }
+    .music-bars.paused span { animation-play-state: paused; }
+    @keyframes bar-bounce {
+      from { height: 4px; }
+      to   { height: 14px; }
+    }
+
+    /* ── Confetti burst (CSS only) ── */
+    .confetti-wrap {
+      position: fixed; inset: 0; pointer-events: none; z-index: 999; overflow: hidden;
+    }
+    .conf {
+      position: absolute;
+      width: 8px; height: 14px;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
+      top: -20px;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ── QR hint ── */
+    .qr-hint {
+      font-size: .78rem;
+      color: #c9a0b0;
+      margin-top: -8px;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* ── Reset ── */
+    .reset-link {
+      font-size: .78rem;
+      color: #c9a0b0;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 8px;
+      background: none; border: none;
+    }
+    .reset-link:hover { color: var(--deep); }
+
+    audio { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- Petal rain -->
+<div class="petals-canvas" id="petalsCanvas"></div>
+
+<!-- Confetti -->
+<div class="confetti-wrap" id="confettiWrap"></div>
+
+<!-- Hidden audio (royalty-free birthday tone) -->
+<audio id="bdayAudio" loop>
+  <!-- We'll generate a simple birthday tune with Web Audio API -->
+</audio>
+
+<div class="page">
+  <div class="header">
+    <h1>A Little Something<br>Just for <span class="sparkle">💝</span> You</h1>
+    <p class="sub">A timed surprise, sealed with love</p>
+  </div>
+
+  <div class="card">
+
+    <!-- ═══════ SETUP SCREEN ═══════ -->
+    <div id="setup">
+      <p class="section-label">✦ Configure Your Surprise</p>
+
+      <div class="field">
+        <label>🗓 Unlock Date & Time</label>
+        <input type="datetime-local" id="unlockDateTime"/>
+      </div>
+
+      <div class="field">
+        <label>🔑 Secret Password</label>
+        <input type="password" id="setupPassword" placeholder="e.g. iloveyou"/>
+      </div>
+
+      <div class="field">
+        <label>💌 Birthday Message (optional)</label>
+        <textarea id="setupMessage" placeholder="Happy Birthday my love… you mean the world to me 🌹"></textarea>
+      </div>
+
+      <div class="field">
+        <label>🖼 Upload Birthday Photo (optional)</label>
+        <input type="file" id="photoInput" accept="image/*"/>
+      </div>
+
+      <button class="btn" onclick="saveSetup()">✨ Seal the Surprise</button>
+    </div>
+
+    <!-- ═══════ LOCK SCREEN ═══════ -->
+    <div id="lockScreen">
+      <div class="lock-icon">🎁</div>
+      <p class="lock-message" id="lockMsg">Your surprise will unlock<br>on your birthday…</p>
+
+      <!-- Countdown -->
+      <div class="countdown-grid">
+        <div class="countdown-box"><span class="countdown-num" id="cd-days">00</span><span class="countdown-lbl">Days</span></div>
+        <div class="countdown-box"><span class="countdown-num" id="cd-hrs">00</span><span class="countdown-lbl">Hours</span></div>
+        <div class="countdown-box"><span class="countdown-num" id="cd-min">00</span><span class="countdown-lbl">Mins</span></div>
+        <div class="countdown-box"><span class="countdown-num" id="cd-sec">00</span><span class="countdown-lbl">Secs</span></div>
+      </div>
+
+      <!-- Password unlock -->
+      <div style="width:100%">
+        <p class="section-label">🔓 Early unlock with password</p>
+        <div class="password-form">
+          <input type="password" id="pwInput" placeholder="Enter secret password…" onkeydown="if(event.key==='Enter')tryPassword()"/>
+          <button class="btn" onclick="tryPassword()">Unlock</button>
+        </div>
+        <p class="pw-error" id="pwError">❌ Wrong password, sweetheart!</p>
+        <p class="pw-hint">Or just wait until the right moment 🕰</p>
+      </div>
+
+      <button class="reset-link" onclick="resetSetup()">Reset / Reconfigure</button>
+    </div>
+
+    <!-- ═══════ REVEAL SCREEN ═══════ -->
+    <div id="revealScreen">
+      <h2 id="revealTitle">🎉 Happy Birthday! 🎂</h2>
+
+      <!-- Photo -->
+      <div class="bday-img-wrap" id="photoWrap">
+        <div class="default-photo" id="defaultPhoto">
+          <span>🌹</span>
+          <p>Wishing you the most magical day</p>
+        </div>
+      </div>
+
+      <!-- Typing message -->
+      <div class="typed-message"><span id="typedText"></span><span class="cursor"></span></div>
+
+      <!-- Music bar -->
+      <div class="music-bar">
+        <button onclick="toggleMusic()" id="musicBtn">▶️</button>
+        <div class="music-bars paused" id="musicBars">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <span id="musicLabel">Birthday Song 🎶</span>
+      </div>
+
+      <div class="qr-hint">📱 Share this file → scan with phone to surprise them!</div>
+
+      <button class="reset-link" onclick="resetSetup()">Reset surprise</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   PETAL RAIN
+════════════════════════════════════════ */
+const petalColors = ['#f7cac9','#f9e4e3','#e8d5f0','#fce4ec','#e8c7d9'];
+const canvas = document.getElementById('petalsCanvas');
+for(let i=0;i<18;i++){
+  const p = document.createElement('div');
+  p.className='petal';
+  p.style.left = Math.random()*100+'%';
+  p.style.background = petalColors[Math.floor(Math.random()*petalColors.length)];
+  p.style.animationDuration = (5+Math.random()*8)+'s';
+  p.style.animationDelay = (Math.random()*8)+'s';
+  p.style.width  = (10+Math.random()*10)+'px';
+  p.style.height = (12+Math.random()*12)+'px';
+  canvas.appendChild(p);
+}
+
+/* ════════════════════════════════════════
+   WEB AUDIO — Birthday melody
+════════════════════════════════════════ */
+let audioCtx, gainNode, musicPlaying=false, musicNodes=[];
+
+function buildAudio(){
+  if(audioCtx) return;
+  audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  gainNode = audioCtx.createGain();
+  gainNode.gain.value = 0.18;
+  gainNode.connect(audioCtx.destination);
+}
+
+// "Happy Birthday" notes (simplified)
+const bdayNotes = [
+  261.6,261.6,293.7,261.6,349.2,329.6,  // Happy Birthday to
+  261.6,261.6,293.7,261.6,392,349.2,    // you, Happy Birthday
+  261.6,261.6,523.3,440,349.2,329.6,293.7, // to you, Happy Bir-
+  466.2,466.2,440,349.2,392,349.2       // thday dear ...
+];
+const bdayDurs = [
+  .3,.1,.4,.4,.4,.8,
+  .3,.1,.4,.4,.4,.8,
+  .3,.1,.4,.4,.4,.4,.8,
+  .3,.1,.4,.4,.4,.9
+];
+
+function playBirthdayLoop(){
+  if(!audioCtx) return;
+  let t = audioCtx.currentTime + 0.05;
+  bdayNotes.forEach((freq,i)=>{
+    const osc = audioCtx.createOscillator();
+    const env = audioCtx.createGain();
+    osc.type='sine';
+    osc.frequency.value=freq;
+    env.gain.setValueAtTime(0,t);
+    env.gain.linearRampToValueAtTime(1, t+.02);
+    env.gain.linearRampToValueAtTime(0, t+bdayDurs[i]*.9);
+    osc.connect(env); env.connect(gainNode);
+    osc.start(t); osc.stop(t+bdayDurs[i]);
+    musicNodes.push(osc);
+    t+=bdayDurs[i];
+  });
+  // loop
+  const total = bdayDurs.reduce((a,b)=>a+b,0);
+  setTimeout(()=>{ if(musicPlaying) playBirthdayLoop(); }, total*1000);
+}
+
+function toggleMusic(){
+  buildAudio();
+  if(!musicPlaying){
+    musicPlaying=true;
+    playBirthdayLoop();
+    document.getElementById('musicBtn').textContent='⏸️';
+    document.getElementById('musicBars').classList.remove('paused');
+  } else {
+    musicPlaying=false;
+    musicNodes.forEach(n=>{try{n.stop();}catch(e){}});
+    musicNodes=[];
+    document.getElementById('musicBtn').textContent='▶️';
+    document.getElementById('musicBars').classList.add('paused');
+  }
+}
+
+/* ════════════════════════════════════════
+   CONFETTI BURST
+════════════════════════════════════════ */
+const confColors=['#f7cac9','#c9a96e','#e8d5f0','#fce4ec','#fff','#a0516e'];
+function launchConfetti(){
+  const wrap=document.getElementById('confettiWrap');
+  wrap.innerHTML='';
+  for(let i=0;i<80;i++){
+    const c=document.createElement('div');
+    c.className='conf';
+    c.style.left=Math.random()*100+'%';
+    c.style.background=confColors[Math.floor(Math.random()*confColors.length)];
+    c.style.width=(6+Math.random()*8)+'px';
+    c.style.height=(10+Math.random()*8)+'px';
+    c.style.animationDuration=(2+Math.random()*2.5)+'s';
+    c.style.animationDelay=(Math.random()*1.5)+'s';
+    c.style.borderRadius=Math.random()>.5?'50%':'2px';
+    wrap.appendChild(c);
+  }
+  setTimeout(()=>wrap.innerHTML='',5000);
+}
+
+/* ════════════════════════════════════════
+   TYPING EFFECT
+════════════════════════════════════════ */
+function typeText(str,el,speed=38,cb){
+  let i=0;
+  el.textContent='';
+  const t=setInterval(()=>{
+    el.textContent+=str[i];
+    i++;
+    if(i>=str.length){ clearInterval(t); if(cb) cb(); }
+  },speed);
+}
+
+/* ════════════════════════════════════════
+   STORAGE HELPERS
+════════════════════════════════════════ */
+function saveSetup(){
+  const dt = document.getElementById('unlockDateTime').value;
+  const pw = document.getElementById('setupPassword').value.trim();
+  const msg= document.getElementById('setupMessage').value.trim();
+  const file= document.getElementById('photoInput').files[0];
+
+  if(!dt){ alert('Please choose an unlock date & time 🗓'); return; }
+  if(!pw){ alert('Please set a secret password 🔑'); return; }
+
+  const data = { unlockTime: new Date(dt).getTime(), password: pw, message: msg };
+
+  if(file){
+    const reader=new FileReader();
+    reader.onload=e=>{
+      data.photo=e.target.result;
+      localStorage.setItem('bdaySurprise', JSON.stringify(data));
+      showLockScreen(data);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    localStorage.setItem('bdaySurprise', JSON.stringify(data));
+    showLockScreen(data);
+  }
+}
+
+function resetSetup(){
+  localStorage.removeItem('bdaySurprise');
+  location.reload();
+}
+
+/* ════════════════════════════════════════
+   SHOW LOCK / REVEAL
+════════════════════════════════════════ */
+let countdownInterval;
+
+function showLockScreen(data){
+  document.getElementById('setup').style.display='none';
+  const ls=document.getElementById('lockScreen');
+  ls.style.display='flex';
+
+  const unlockDate=new Date(data.unlockTime);
+  document.getElementById('lockMsg').innerHTML =
+    `Your surprise unlocks on<br><strong>${unlockDate.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</strong><br>at ${unlockDate.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})} 🕐`;
+
+  function tick(){
+    const diff = data.unlockTime - Date.now();
+    if(diff<=0){ clearInterval(countdownInterval); showReveal(data); return; }
+    const d=Math.floor(diff/86400000);
+    const h=Math.floor((diff%86400000)/3600000);
+    const m=Math.floor((diff%3600000)/60000);
+    const s=Math.floor((diff%60000)/1000);
+    document.getElementById('cd-days').textContent=String(d).padStart(2,'0');
+    document.getElementById('cd-hrs').textContent=String(h).padStart(2,'0');
+    document.getElementById('cd-min').textContent=String(m).padStart(2,'0');
+    document.getElementById('cd-sec').textContent=String(s).padStart(2,'0');
+  }
+  tick();
+  countdownInterval=setInterval(tick,1000);
+}
+
+function tryPassword(){
+  const raw=localStorage.getItem('bdaySurprise');
+  if(!raw) return;
+  const data=JSON.parse(raw);
+  const entered=document.getElementById('pwInput').value;
+  const errEl=document.getElementById('pwError');
+  if(entered===data.password){
+    clearInterval(countdownInterval);
+    showReveal(data);
+  } else {
+    errEl.style.display='block';
+    setTimeout(()=>errEl.style.display='none',2500);
+    document.getElementById('pwInput').value='';
+  }
+}
+
+function showReveal(data){
+  document.getElementById('lockScreen').style.display='none';
+  const rs=document.getElementById('revealScreen');
+  rs.style.display='flex';
+
+  // Photo
+  if(data.photo){
+    const pw=document.getElementById('photoWrap');
+    pw.innerHTML='';
+    const img=document.createElement('img');
+    img.src=data.photo;
+    img.alt='Birthday surprise';
+    pw.appendChild(img);
+  }
+
+  // Typing message
+  const finalMsg = data.message || 'Wishing you a day as beautiful as your smile. Happy Birthday, my love! 🌹';
+  setTimeout(()=>{
+    typeText(finalMsg, document.getElementById('typedText'));
+  },800);
+
+  // Confetti + music
+  setTimeout(launchConfetti,400);
+  setTimeout(()=>{
+    buildAudio();
+    musicPlaying=true;
+    playBirthdayLoop();
+    document.getElementById('musicBtn').textContent='⏸️';
+    document.getElementById('musicBars').classList.remove('paused');
+  },600);
+}
+
+/* ════════════════════════════════════════
+   INIT — check for saved config
+════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', ()=>{
+  const raw=localStorage.getItem('bdaySurprise');
+  if(raw){
+    try{
+      const data=JSON.parse(raw);
+      if(Date.now()>=data.unlockTime){
+        showReveal(data);
+      } else {
+        showLockScreen(data);
+      }
+    } catch(e){ localStorage.removeItem('bdaySurprise'); }
+  }
+  // Pre-fill datetime to tomorrow 12:00 AM as example
+  const tomorrow=new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  tomorrow.setHours(0,0,0,0);
+  const pad=n=>String(n).padStart(2,'0');
+  document.getElementById('unlockDateTime').value=
+    `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth()+1)}-${pad(tomorrow.getDate())}T00:00`;
+});
+</script>
+</body>
+</html>
